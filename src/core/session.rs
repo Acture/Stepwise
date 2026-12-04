@@ -369,7 +369,9 @@ impl Session {
 			// Only Python's numeric rules raise a limit, so the note names Python.
 			Err(EvalError::Limit(reason)) => Feedback::new(
 				FeedbackKind::Unsupported,
-				format!("超出首版支持范围：{reason} 这不是 Python 求值结果，也不计作答错。"),
+				format!(
+					"超出首版支持范围：{reason}{separator}这不是 Python 求值结果，也不计作答错。"
+				),
 			),
 			Err(error) => {
 				if Some(input.trim()) == error.name() {
@@ -495,7 +497,7 @@ impl Session {
 			Ok(value) => {
 				let ids: Vec<NodeId> = self.replacement_ids(node_id);
 				if ids.len() > 1 {
-					let reason: String = format!(" 已将所有 {} 处同名变量一起代入。", ids.len());
+					let reason: String = format!("已将所有 {} 处同名变量一起代入。", ids.len());
 					feedback.message.push_str(&reason);
 					self.history
 						.last_mut()

@@ -652,12 +652,17 @@ fn bindings_and_brackets_in_a_skippable_operand_keep_the_short_circuit() {
 	assert!(
 		feedback
 			.message
-			.ends_with(" 已将所有 2 处同名变量一起代入。"),
+			.ends_with("。已将所有 2 处同名变量一起代入。"),
 		"{}",
 		feedback.message
 	);
 	assert_eq!(session.render(), "False and (2 + 1 > (2))");
 	assert_eq!(session.history().len(), 2);
+	assert!(
+		session.history()[1]
+			.explanation
+			.ends_with("。已将所有 2 处同名变量一起代入。")
+	);
 	assert_eq!(session.attempts().len(), 2);
 	assert_eq!(
 		allowed(&session),

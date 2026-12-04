@@ -330,7 +330,7 @@ fn the_inline_adapter_teaches_and_saves_through_a_real_terminal() {
 	let reopened: String = squashed(&resumed.visible);
 	for expected in [
 		"自然演绎 · 目标：P",
-		"2 │ ¬P [assume ]",     // replayed from the old file, not typed in this run
+		"2 │ ¬P [assume ]", // replayed from the old file, not typed in this run
 		"3 │ ⊥ [not-elim 1,2]", // likewise
 		"4 P [raa 2,3]",
 		"目标已在所有假设之外成立，证明完成。",

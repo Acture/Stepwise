@@ -224,8 +224,8 @@ fn a_proof_name_is_looked_up_in_the_loaded_set_and_refused_with_the_reason() {
 	}
 }
 
-/// The checker's output is its interface: the same bytes as when the proofs were built into
-/// `main.rs`, for a built-in proof, for an imported set's proof and for a sequent written out.
+/// The checker's output is its interface, including joined sentences, for a built-in proof,
+/// for an imported set's proof and for a sequent written out.
 #[test]
 fn check_proof_prints_every_line_and_its_explanation_for_any_proof_source() {
 	let raa: Output = cli(&[
@@ -243,7 +243,7 @@ fn check_proof_prints_every_line_and_its_explanation_for_any_proof_source() {
 		 False ; not-elim ; 1,2\n\
 		 正确。一个命题与它的否定同时成立，得到矛盾 ⊥。\n\
 		 P ; raa ; 2,3\n\
-		 正确。反证法：假设 ¬A 后推出矛盾，解除该假设，得到 A（经典逻辑）。 目标已在所有假设之外成立，证明完成。\n"
+		 正确。反证法：假设 ¬A 后推出矛盾，解除该假设，得到 A（经典逻辑）。目标已在所有假设之外成立，证明完成。\n"
 	);
 	assert!(err(&raa).is_empty());
 

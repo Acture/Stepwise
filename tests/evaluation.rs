@@ -305,8 +305,29 @@ fn rejects_unsupported_source_and_resource_limits() {
 	}
 	assert!(parse_expression(&format!("{}1{}", "(".repeat(33), ")".repeat(33))).is_err());
 	let mut practice: Session = session("2 ** 99999999999999");
-	assert_eq!(practice.submit(0, "0").kind, FeedbackKind::Unsupported);
+	let feedback: Feedback = practice.submit(0, "0");
+	assert_eq!(feedback.kind, FeedbackKind::Unsupported);
+	assert!(
+		feedback.message.contains("。这不是 Python 求值结果"),
+		"{}",
+		feedback.message
+	);
 	assert!(!practice.is_finished());
+}
+
+#[test]
+fn a_negative_base_note_joins_the_explanation_in_feedback_and_history() {
+	let mut practice: Session = python::session(
+		"x ** 2",
+		&BTreeMap::from([("x".into(), parse_value("-2").unwrap())]),
+	)
+	.unwrap();
+	let feedback: Feedback = practice.submit(node(&practice, "x"), "-2");
+	assert!(feedback.accepted(), "{}", feedback.message);
+	assert_eq!(practice.render(), "(-2) ** 2");
+	for explanation in [&feedback.message, &practice.history()[0].explanation] {
+		assert!(explanation.contains("。负数作为幂的底数"), "{explanation}");
+	}
 }
 
 /// An answer is asked for as a value and never names the CLI flag; the `--assign` wording
