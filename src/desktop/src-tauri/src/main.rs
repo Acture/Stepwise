@@ -319,6 +319,11 @@ mod tests {
 			.expect("a JSON config");
 		let nsis: &Value = &config["bundle"]["windows"]["nsis"];
 		let languages: &Vec<Value> = nsis["languages"].as_array().expect("a language list");
+		assert_eq!(
+			languages.len(),
+			1,
+			"SimpChinese is the only installer language"
+		);
 		assert!(
 			languages
 				.iter()
