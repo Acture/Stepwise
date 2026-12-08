@@ -165,6 +165,10 @@ fn a_click_opens_the_line_below_with_the_node_blanked_and_a_wrong_answer_keeps_i
 	let wrong: EvaluationView = evaluation(&desk);
 	assert_eq!(wrong.feedback.tone, Tone::Bad);
 	assert_eq!(
+		wrong.feedback.text,
+		"选对了位置，但结果不正确。两个操作数都已求值，现在应用乘法规则。请再算一次。"
+	);
+	assert_eq!(
 		wrong.draft.as_ref().map(|draft| draft.input.as_str()),
 		Some("13")
 	);
@@ -179,6 +183,21 @@ fn a_click_opens_the_line_below_with_the_node_blanked_and_a_wrong_answer_keeps_i
 	assert_eq!(text(&right.current), "2 + (12)");
 	assert_eq!(right.history, [Written::Expression("2 + (3 * 4)".into())]);
 	assert!(right.draft.is_none());
+}
+
+#[test]
+fn student_names_in_the_answer_blank_never_suggest_a_cli_assignment() {
+	let mut desk: Desk = desk(Progress::default());
+	open_builtin(&mut desk, Choice::Python, "precedence");
+	for input in ["x", "-x", "1 + x", "True and x", "1 < x", "十二"] {
+		assert!(!answer(&mut desk, "3 * 4", input));
+		let view: EvaluationView = evaluation(&desk);
+		assert_eq!(view.feedback.tone, Tone::Bad);
+		assert!(view.feedback.text.starts_with("请填写一个 Python 值"));
+		assert!(!view.feedback.text.contains("--assign"));
+		assert_eq!(text(&view.current), "2 + (3 * 4)");
+		assert!(view.history.is_empty());
+	}
 }
 
 #[test]

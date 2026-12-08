@@ -224,7 +224,7 @@ impl Rules for Op {
 
 	fn negative_brackets(&self, index: usize) -> Option<&'static str> {
 		(matches!(self, Self::Binary(BinaryOp::Power)) && index == 0)
-			.then_some(" 负数作为幂的底数时，显示保留必要括号以免改变含义；该值已完成本步。")
+			.then_some("负数作为幂的底数时，显示保留必要括号以免改变含义；该值已完成本步。")
 	}
 
 	/// A final minus sign over an unsigned number already spells a complete numeric answer.
