@@ -229,7 +229,7 @@ impl Proof {
 		Ok(format!(
 			"正确。{explanation}{}",
 			if self.is_finished() {
-				" 目标已在所有假设之外成立，证明完成。"
+				"目标已在所有假设之外成立，证明完成。"
 			} else {
 				""
 			}

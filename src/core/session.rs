@@ -364,11 +364,14 @@ impl Session {
 			Ok(step) => step,
 			Err(feedback) => return feedback,
 		};
+		let separator: &'static str = note_separator(&step.explanation);
 		match &step.outcome {
 			// Only Python's numeric rules raise a limit, so the note names Python.
 			Err(EvalError::Limit(reason)) => Feedback::new(
 				FeedbackKind::Unsupported,
-				format!("超出首版支持范围：{reason} 这不是 Python 求值结果，也不计作答错。"),
+				format!(
+					"超出首版支持范围：{reason}{separator}这不是 Python 求值结果，也不计作答错。"
+				),
 			),
 			Err(error) => {
 				if Some(input.trim()) == error.name() {
@@ -383,13 +386,16 @@ impl Session {
 					};
 					Feedback::new(
 						FeedbackKind::Correct,
-						format!("正确。{} {origin}求值在这里终止。", step.explanation),
+						format!(
+							"正确。{}{separator}{origin}求值在这里终止。",
+							step.explanation
+						),
 					)
 				} else {
 					Feedback::new(
 						FeedbackKind::WrongValue,
 						format!(
-							"这一步不会产生普通值。{} 请填写异常名称。",
+							"这一步不会产生普通值。{}{separator}请填写异常名称。",
 							step.explanation
 						),
 					)
@@ -418,7 +424,7 @@ impl Session {
 					Feedback::new(
 						FeedbackKind::WrongValue,
 						format!(
-							"选对了位置，但结果不正确。{} 请再算一次。",
+							"选对了位置，但结果不正确。{}{separator}请再算一次。",
 							step.explanation
 						),
 					)
@@ -491,7 +497,7 @@ impl Session {
 			Ok(value) => {
 				let ids: Vec<NodeId> = self.replacement_ids(node_id);
 				if ids.len() > 1 {
-					let reason: String = format!(" 已将所有 {} 处同名变量一起代入。", ids.len());
+					let reason: String = format!("已将所有 {} 处同名变量一起代入。", ids.len());
 					feedback.message.push_str(&reason);
 					self.history
 						.last_mut()
@@ -536,6 +542,16 @@ impl Session {
 		self.attempts.pop();
 		self.terminal_error = None;
 		true
+	}
+}
+
+/// The separator before a note that follows a step explanation: nothing after a Chinese
+/// full stop; one space after a placeholder or Latin ending.
+fn note_separator(explanation: &str) -> &'static str {
+	if explanation.ends_with('。') {
+		""
+	} else {
+		" "
 	}
 }
 
