@@ -43,6 +43,16 @@ macOS 本地构建 `.app`：在同一目录运行 `bun run app`，结果位于�
 
 ## 从哪里修改
 
+### 当前实现
+
+一次求值从 `python` 或 `logic` 解析公式开始。`core` 根据当前式给出允许的步骤集合（`allowed_steps`），检查学生选的位置和提交的值，记录可重放的步骤。`next_step` 只供提示和演示参考，不替学生选择。`app` 管理题目、选区、草稿、撤销和进度快照，不读写文件，也不依赖窗口或终端。
+
+`tui` 把鼠标和键盘事件交给 `app`，在当前终端追加已接受的步骤。`desktop` 已有命令适配层、Tauri 窗口和页面：页面发送 `Command`、显示 `View`，文件与偏好由窗口壳处理。两端共用判题规则。
+
+### 扩展边界
+
+下表列的是已有入口，不是功能路线图。若要扩展语言支持，先在对应语言模块定义语法和语义，再通过 `core` 接入；新增交互应区分共享状态和设备操作。比如终端没有树形面板，也不靠切换视图查看历史。
+
 | 要修改的内容 | 入口 |
 | --- | --- |
 | Python 解析、运算、解释或出题语法 | [src/python](../src/python/) |
@@ -56,8 +66,6 @@ macOS 本地构建 `.app`：在同一目录运行 `bun run app`，结果位于�
 | 题集加载或内置题目 | [src/exercises.rs](../src/exercises.rs)、[questions](../questions/) |
 | 随机种子与采样流程 | [src/generate.rs](../src/generate.rs) |
 | 进度格式与持久化 | [src/progress.rs](../src/progress.rs) |
-
-两个界面调用同一套 `app` / `core`。修改判题应从语言模块或 core 入手，不在终端或页面重新实现规则。页面只呈现 `View` 并发送 `Command`；文件读写属于 CLI 或 Tauri 壳。
 
 新增题目通常只需编辑 `questions/builtin.toml`；更适合单独分享给学生的题集，按[题集指南](question-sets.md)保存成外部文件即可。
 

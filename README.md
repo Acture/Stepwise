@@ -1,46 +1,47 @@
 # Stepwise
 
-选择下一步算哪里，填入结果，立即得到反馈。Stepwise 提供 Python 表达式、命题逻辑求值和自然演绎练习，可在终端或桌面窗口中离线使用，不需要 Python、账号或网络。
+Stepwise 是离线的分步推理练习工具。你选下一步算哪里，填入答案，按 Enter。Stepwise 只检查这一步：答错时保留输入并解释原因，答对后把子式换成结果。
 
-点击一个子表达式后，它会变成 `____`，上方保留原式。答对后继续下一步，答错时保留输入并解释原因。变量可以一次全部代入；括号内算完后再点一下去掉括号，无需重复填写。
+![终端演示：点击乘号，输入 13 后收到反馈，改成 12，再点去括号、填入 14，回看每一步](docs/demo/stepwise.gif)
 
-## 下载
+## 安装并开始练习
 
-在 [Releases](https://github.com/Acture/Stepwise/releases) 下载终端版归档或桌面版安装包，支持 macOS（Apple 芯片与 Intel 芯片）、Windows x64 和 Linux x64。macOS 版经 Apple 公证，可以直接打开；Windows 版没有代码签名，SmartScreen 若显示「Windows 已保护你的电脑」，先点「更多信息」，再点「仍要运行」。选择哪个文件、各系统的安装提示、校验与卸载，见[下载与安装](https://github.com/Acture/Stepwise/blob/master/docs/install.md)。
+安装 Rust stable，在本仓库根目录运行一次（首次构建需要联网，做题不需要 Python）：
 
-做题全程离线。只有三种情况要联网：在缺少 WebView2 的 Windows 电脑上用 `-setup.exe` 安装时；在没有 WebKitGTK 4.1 的 Linux 上用 apt 或 dnf 安装 deb、rpm 时（离线电脑可改用 AppImage）；以及 macOS 上从浏览器下载的终端版第一次运行时。
-
-## 开始练习
-
-下载并解压终端版，在终端进入解压出的目录，选择一种语言启动：
-
-```fish
-./stepwise --python
-./stepwise --logic
+```sh
+cargo install --path . --locked --debug
 ```
 
-Windows 在 PowerShell 中运行 `.\stepwise.exe --python`。默认随机出题；有未完成进度时继续上次的题目。终端内点击或用方向键选择，`Enter` 提交，`u` 撤销，`h` 提示，`n` 换题，`Ctrl+C` 退出。填写答案期间，字符键用于输入。桌面版打开窗口后选择语言即可开始。
+在支持鼠标的终端中任选一行运行。第一行就是动图里的题，第二行随机出一道命题逻辑题：
 
-从源码运行需要 Rust stable：
-
-```fish
-git clone https://github.com/Acture/Stepwise.git
-cd Stepwise
-cargo run --locked -- --python
+```sh
+stepwise --python "2 + (3 * 4)" --no-save
+stepwise --logic --no-save
 ```
 
-首次构建需要下载依赖。桌面版还需要 Bun 和平台的 Tauri 构建依赖，步骤见开发指南。
+每次必须选一种语言。去掉 `--no-save` 可保存进度；不指定公式时，默认继续未完成的题目或随机出题。找不到 `stepwise` 时，检查 Cargo 的可执行文件目录是否在 PATH 中，或按[开发指南](docs/development.md)直接运行源码。
 
-## 文档
+## 怎样选下一步？
 
-- [下载与安装](https://github.com/Acture/Stepwise/blob/master/docs/install.md)：选择文件、各系统的安装提示、校验与卸载。
-- [开始做题](https://github.com/Acture/Stepwise/blob/master/docs/usage.md)：第一次练习、快捷键、自定义公式与保存进度。
-- [使用桌面版](https://github.com/Acture/Stepwise/blob/master/docs/desktop.md)：选题、导入题集、调整外观。
-- [编写题集](https://github.com/Acture/Stepwise/blob/master/docs/question-sets.md)：创建和加载 TOML 题集。
-- [符号与规则](https://github.com/Acture/Stepwise/blob/master/docs/reference.md)：支持的运算、短路选择与自然演绎写法。
-- [开发指南](https://github.com/Acture/Stepwise/blob/master/docs/development.md)：构建、调试、模块入口与测试。
-- [构建分发包](https://github.com/Acture/Stepwise/blob/master/docs/distribution.md)：打包、下载产物与校验。
+- 点击运算符，或用 ↑ / ↓ 选择后按 Enter。原式留在上方，下方的下划线标出填空位置。只剩最后一次二元运算时会自动打开填空。
+- 同优先级的独立子式可以任选先后，但不能跳过必要步骤。同名变量一次全部代入；可以短路时，每一步都能选择是否短路。
+- 括号里算完后，点一下括号即可去掉一层，不用重填。已完成的步骤留在终端历史里。
 
-## 许可
+| 求值时 | 按键 |
+| --- | --- |
+| 提交答案 / 取消填空 | Enter / Esc |
+| 提示 / 帮助 | `h` / `?` |
+| 撤销一步 / 重做本题 | `u` / `r` |
+| 下一题 / 上一题 | `n` / `p` |
+| 退出 | Ctrl+C |
 
-[AGPL-3.0-only](https://github.com/Acture/Stepwise/blob/master/LICENSE)。字体和第三方组件使用各自的许可证，分发包附带相应声明。
+填空时字母键用于输入。自然演绎按行输入公式、规则和引用行，按 F1 查看规则。更多例子与快捷键见[开始做题](docs/usage.md)。
+
+## 可以练什么？
+
+- **Python 表达式**：整数、有限浮点数、布尔值、None 和变量的运算。答案要区分类型，例如 `False` 和 `0` 不能互换。不执行任意 Python 代码。
+- **命题逻辑**：逐步求真值，或从前提出发逐行写自然演绎证明。支持的符号、运算和证明规则见[符号与规则](docs/reference.md)。
+
+还可以[编写 TOML 题集](docs/question-sets.md)或[使用桌面版](docs/desktop.md)。开发者可查阅[模块与检查命令](docs/development.md)、[验证用例](tests/)、[构建产物与校验](docs/distribution.md)及[动图源文件与重建方法](docs/demo/README.md)。
+
+[AGPL-3.0-only](LICENSE)。字体和第三方组件使用各自的许可证。

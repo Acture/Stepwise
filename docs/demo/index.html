@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Stepwise · 乘法先行</title>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<style>
+body { margin:0; background:#101923; color:#f2f7fa; font:26px 'Microsoft YaHei',sans-serif }
+main { width:960px; height:540px; position:relative; overflow:hidden }
+header,footer { position:absolute; left:44px; right:44px; display:flex; align-items:center; justify-content:space-between }
+header { top:25px; padding-bottom:18px; border-bottom:2px solid #344351; color:#aabdd0; font-size:21px }
+header strong { color:#68e2ca; font:bold 27px Consolas,monospace }
+footer { bottom:25px; border-top:2px solid #344351; padding-top:20px; font-weight:bold }
+kbd { background:#68e2ca; color:#101923; border-radius:8px; padding:6px 18px; font:bold 26px/36px Consolas,'Microsoft YaHei',sans-serif }
+pre { position:absolute; left:44px; top:93px; margin:0; font:30px/40px Consolas,'Microsoft YaHei',monospace }
+small { display:block; font:23px/35px Consolas,'Microsoft YaHei',monospace }
+i { color:#aabdd0; font-style:normal }
+b { color:#68dffa; font-weight:400 }
+u,.question { color:#ffd275 }
+u { font-weight:bold }
+.good { color:#83e4a4 }
+svg,#ring { position:absolute; top:0; left:0 }
+#ring { border:3px solid #68e2ca; width:44px; height:44px; border-radius:50%; margin:-25px; opacity:0 }
+</style>
+</head>
+<body>
+<main data-composition-id="demo" data-start="0" data-duration="16" data-width="960" data-height="540">
+	<header><strong>Stepwise</strong>终端练习  /  Python</header>
+	<pre id="screen"></pre>
+	<div id="ring"></div>
+	<svg id="mouse" width="32" height="40" viewBox="0 0 32 40"><path d="M2 2 L29 21 L17 22 L24 35 L17 38 L10 25 L2 33 Z" fill="white" stroke="#101923" stroke-width="2"/></svg>
+	<footer><span id="caption"></span><kbd id="key"></kbd></footer>
+</main>
+<script>
+const tl = gsap.timeline({paused:true});
+window.__timelines = {demo:tl};
+const source = '2 + (3 * 4)';
+const blank = value => `<u>${value ? value+' ' : '____'}</u>`;
+const draft = value => `<i>${source}</i>\n2 + (${blank(value)})`;
+const wrong = '选对了位置，但结果不正确。两个操作数都已求值，\n现在应用乘法规则。请再算一次。';
+const promptText = '在 ____ 处填值，Enter 检查；Esc 取消。';
+const history = `${source}\n2 + (12)\n`;
+const last = value => history + `<i>2 + 12</i>\n${blank(value)}`;
+const removed = '已去掉这一层括号。';
+function frame(time, action, key, lines, feedback, good=false) {
+	const html = `Python 运算练习\n${lines}<small class="${good?'good':'question'}">${feedback}</small><small><i>Enter确认 Esc取消 ?帮助 Ctrl+C退出</i></small>`;
+	tl.set('#screen',{innerHTML:html},time).set('#caption',{textContent:action},time).set('#key',{textContent:key},time);
+}
+function click(time,x,y) {
+	tl.to('#mouse',{x,y,opacity:1,duration:.65,ease:'power2.inOut'},time-.75)
+		.fromTo('#ring',{x,y,scale:.2,opacity:1},{scale:1.4,opacity:0,duration:.42,immediateRender:false},time)
+		.to('#mouse',{x:x+95,y:y+15,opacity:0,duration:.45},time+.25);
+}
+tl.set('#mouse',{x:370,y:195});
+frame(0,'选择下一步：先算括号里的乘法','点击 *',`<b>${source}</b>`,'点击一处 → ____ → 填值 → Enter。');
+click(1.3,168,158);
+frame(1.3,'对照上方原式，在下划线处填值','点击 *',draft(''),promptText);
+frame(2.5,'输入乘积','1',draft('1'),promptText);
+frame(2.9,'输入乘积','3',draft('13'),promptText);
+frame(3.5,'结果不对，保留输入，不推进步骤','Enter',draft('13'),wrong);
+frame(6.6,'删掉末位','Backspace',draft('1'),wrong);
+frame(7.2,'改成 12，再次提交','2',draft('12'),wrong);
+frame(8,'答对了，乘法换成它的结果','Enter',`${source}\n2 + (<b>12</b>)`,'正确。两个操作数都已求值，现在应用乘法规则。',true);
+click(10.2,117,198);
+frame(10.2,'点一下去括号，最后一步自动留空','点击 (',last(''),removed,true);
+frame(12,'输入最后的和','1',last('1'),removed,true);
+frame(12.5,'输入最后的和','4',last('14'),removed,true);
+frame(13.2,'完成！向上回看每一步','Enter',history+'2 + 12\n<b>14</b><small class="good">完成 · n 下一题 / u 撤销</small>','正确。两个操作数都已求值，现在应用加法规则。',true);
+tl.to({},{duration:2.8},13.2);
+</script>
+</body>
+</html>
