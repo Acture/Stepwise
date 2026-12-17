@@ -8,13 +8,35 @@
 
 ## 重建
 
-仅制作动图需要 Node.js、npm、Chrome、FFmpeg 和 ffprobe。确保后两者在 PATH 中；也可设置 HYPERFRAMES_BROWSER_PATH、HYPERFRAMES_FFMPEG_PATH、HYPERFRAMES_FFPROBE_PATH 指向对应程序的绝对路径。原图使用 Windows 的 Consolas 和微软雅黑，其他系统需有中文回退字体。
+仅制作动图需要 Node.js >=22.19.0、npm、Python 3.11 或更高版本、Pillow、Chrome、FFmpeg 和 ffprobe。确保后两者在 PATH 中；也可设置 HYPERFRAMES_BROWSER_PATH、HYPERFRAMES_FFMPEG_PATH、HYPERFRAMES_FFPROBE_PATH 指向对应程序的绝对路径。原图使用 Windows 的 Consolas 和微软雅黑，其他系统需有中文回退字体。
 
 在本目录运行（不修改应用依赖）：
 
 ```sh
 npm install --prefix . --no-save hyperframes@0.10.46 gsap@3.13.0
-npx --no-install hyperframes render . --format gif --fps 10 --workers 1 -o stepwise.gif
+npx --no-install hyperframes render . --format gif --fps 10 --workers 1 -o raw.gif
+python -m pip install Pillow==13.0.0
+```
+
+Hyperframes 导出的背景可能透明。继续在本目录用 Python 运行以下代码，将每帧叠在不透明的 `#101923` 底色上，保留每帧时长并优化循环动图：
+
+```python
+from PIL import Image, ImageSequence
+
+frames: list[Image.Image] = []
+durations: list[int] = []
+with Image.open("raw.gif") as source:
+	for frame in ImageSequence.Iterator(source):
+		rgb = Image.new("RGB", source.size, "#101923")
+		rgba = frame.convert("RGBA")
+		rgb.paste(rgba, mask=rgba.getchannel("A"))
+		frames.append(rgb)
+		durations.append(frame.info["duration"])
+
+frames[0].save(
+	"stepwise.gif", save_all=True, append_images=frames[1:],
+	duration=durations, loop=0, optimize=True,
+)
 ```
 
 [时间线](index.html)用 Hyperframes 的 GSAP 接口控制每次按键、标注和点击。检查[输出](stepwise.gif)中首次提交、改正、去括号和最后的历史，特别是中文反馈不能与底栏重叠。
